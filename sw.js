@@ -1,9 +1,9 @@
 const CACHE_NAME = 'prsi-pwa-v1';
 const ASSETS = [
-  '/prsi-hra/',
-  '/prsi-hra/index.html',
-  '/prsi-hra/hra.html',
-  '/prsi-hra/manifest.json'
+  '/',
+  '/index.html',
+  '/hra.html',
+  '/manifest.json'
 ];
 
 self.addEventListener('install', (event) => {
