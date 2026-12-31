@@ -1,273 +1,382 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="theme-color" content="#1e5631">
-    <link rel="manifest" href="./manifest.json">
-    <title>Prší – Traditional Card Game</title>
-    <script src="https://cdn.tailwindcss.com"></script>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Prší — Traditional Czech Card Game</title>
+  <meta name="description" content="Play Prší online against 1–3 AI opponents. Classic 32-card rules, custom felt & card backs, 15s turn timer, PWA support, and EN/CZ." />
+  <meta name="theme-color" content="#1e5631" />
+  <link rel="manifest" href="/manifest.json" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%231e5631'/%3E%3Ctext x='32' y='43' text-anchor='middle' font-size='32' fill='%23f5e6c8'%3E%E2%99%A5%3C/text%3E%3C/svg%3E" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    :root {
+      --felt-center: #1e5631;
+      --felt-edge: #0a2413;
+      --felt-glow: rgba(245, 158, 11, 0.16);
+    }
+    body.felt-blue {
+      --felt-center: #1e3a5f;
+      --felt-edge: #091526;
+      --felt-glow: rgba(56, 189, 248, 0.16);
+    }
+    body.felt-burgundy {
+      --felt-center: #5c1a28;
+      --felt-edge: #21060c;
+      --felt-glow: rgba(251, 113, 133, 0.16);
+    }
+    body {
+      background:
+        radial-gradient(circle at 50% 18%, var(--felt-glow), transparent 48%),
+        radial-gradient(circle at 50% 45%, var(--felt-center) 0%, var(--felt-edge) 100%);
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      transition: background 0.35s ease;
+    }
+    .felt-surface {
+      background:
+        repeating-linear-gradient(45deg, rgba(255,255,255,0.018) 0, rgba(255,255,255,0.018) 1px, transparent 1px, transparent 7px),
+        radial-gradient(circle at 50% 35%, rgba(255,255,255,0.08), transparent 65%),
+        rgba(10, 18, 13, 0.68);
+      border: 1px solid rgba(245, 158, 11, 0.28);
+      box-shadow: 0 28px 80px rgba(0, 0, 0, 0.65), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+      backdrop-filter: blur(14px);
+    }
+    .playing-card {
+      width: 118px;
+      height: 174px;
+      border-radius: 14px;
+      background: linear-gradient(180deg, #fffef9 0%, #f6efe0 100%);
+      border: 3px solid #f5e6c8;
+      box-shadow: 0 20px 40px rgba(0, 0, 0, 0.55);
+      transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.28s ease;
+    }
+    .playing-card:hover {
+      transform: translateY(-22px) rotate(0deg) scale(1.06) !important;
+      box-shadow: 0 28px 50px rgba(0, 0, 0, 0.7), 0 0 0 3px #f59e0b;
+      z-index: 40 !important;
+    }
+    .card-back-demo {
+      background:
+        repeating-linear-gradient(45deg, rgba(255,255,255,0.07) 0, rgba(255,255,255,0.07) 2px, transparent 2px, transparent 8px),
+        repeating-linear-gradient(-45deg, rgba(255,255,255,0.07) 0, rgba(255,255,255,0.07) 2px, transparent 2px, transparent 8px),
+        radial-gradient(circle at center, #9b2226 0%, #6b1115 100%);
+      border: 3px solid #f5e6c8;
+      box-shadow: 0 20px 40px rgba(0, 0, 0, 0.55), inset 0 0 0 2px rgba(245, 230, 200, 0.35);
+    }
+    .gold-cta {
+      background: linear-gradient(135deg, #fbbf24 0%, #f59e0b 55%, #d97706 100%);
+      box-shadow: 0 14px 34px rgba(245, 158, 11, 0.35);
+    }
+    .gold-cta:hover {
+      filter: brightness(1.06);
+      transform: translateY(-2px);
+    }
+  </style>
 </head>
-<body class="min-h-screen bg-stone-950 text-stone-100 antialiased selection:bg-amber-400 selection:text-stone-950">
-    <!-- Top navigation -->
-    <header class="sticky top-0 z-30 border-b border-white/10 bg-stone-950/80 backdrop-blur">
-        <div class="mx-auto flex max-w-5xl items-center justify-between gap-3 px-4 py-4">
-            <a href="#" class="flex items-center gap-2.5 text-lg font-black tracking-tight text-amber-400">
-                <span class="flex h-9 w-9 items-center justify-center rounded-xl bg-emerald-900/80 border border-emerald-500/40 text-xl">🃏</span>
-                <span>PRŠÍ</span>
-            </a>
-            <div class="flex items-center gap-4 sm:gap-5">
-                <nav class="flex items-center gap-4 sm:gap-5 text-sm font-medium text-stone-300">
-                    <a href="#rules" data-i18n="navRules" class="hover:text-amber-400 transition">Rules</a>
-                    <a href="#support" data-i18n="navSupport" class="hover:text-amber-400 transition">Support</a>
-                    <a href="#privacy" data-i18n="navPrivacy" class="hover:text-amber-400 transition">Privacy</a>
-                    <a href="./hra.html" data-i18n="navPlay" class="rounded-full bg-emerald-600 px-4 py-2 font-bold text-white hover:bg-emerald-500 transition">
-                        Play now
-                    </a>
-                </nav>
-                <!-- Language switcher flags -->
-                <div class="flex items-center gap-1 rounded-full border border-white/15 bg-white/5 p-1" role="group" aria-label="Language switcher">
-                    <button id="lang-btn-en" type="button" onclick="setSiteLanguage('en')" title="English" aria-label="Switch to English" class="flex h-7 w-8 items-center justify-center rounded-full text-sm transition cursor-pointer bg-amber-500/30 ring-1 ring-amber-400">
-                        🇬🇧
-                    </button>
-                    <button id="lang-btn-cs" type="button" onclick="setSiteLanguage('cs')" title="Čeština" aria-label="Přepnout do češtiny" class="flex h-7 w-8 items-center justify-center rounded-full text-sm transition cursor-pointer opacity-70 hover:opacity-100">
-                        🇨🇿
-                    </button>
-                </div>
-            </div>
-        </div>
-    </header>
+<body class="min-h-screen text-white flex flex-col selection:bg-amber-400 selection:text-stone-950">
 
-    <!-- Hero section -->
-    <section class="relative overflow-hidden border-b border-white/10 bg-[radial-gradient(circle_at_top,#1e5631_0%,#0c1f14_65%,#09090b_100%)]">
-        <div class="mx-auto grid max-w-5xl grid-cols-1 items-center gap-10 px-4 py-16 md:grid-cols-2 md:py-24">
-            <div class="space-y-6">
-                <div data-i18n="heroBadge" class="inline-flex items-center gap-2 rounded-full border border-amber-400/30 bg-amber-500/10 px-3.5 py-1 text-xs font-bold uppercase tracking-wider text-amber-300">
-                    Czech Card Classic • Web & Android
-                </div>
-                <h1 data-i18n-html="heroTitle" class="text-4xl font-black tracking-tight sm:text-5xl">
-                    Play <span class="text-amber-400">Prší</span> anytime with no sign-up.
-                </h1>
-                <p data-i18n="heroDesc" class="text-base leading-relaxed text-stone-300">
-                    Fast matches against 1–3 AI opponents, custom nickname and avatar, Czech & English localization, high-contrast mode, and smooth card animations.
-                </p>
-                <div class="flex flex-wrap items-center gap-3">
-                    <a href="./hra.html" data-i18n="heroPlayBtn" class="inline-flex items-center gap-2 rounded-2xl bg-amber-500 px-6 py-3.5 text-sm font-black text-stone-950 shadow-lg shadow-amber-500/20 hover:bg-amber-400 transition">
-                        ▶ Launch game in browser
-                    </a>
-                    <a href="#support" data-i18n="heroSupportBtn" class="inline-flex items-center gap-2 rounded-2xl border border-white/15 bg-white/5 px-5 py-3.5 text-sm font-bold text-white hover:bg-white/10 transition">
-                        ☕ Support developer
-                    </a>
-                </div>
-                <p data-i18n-html="heroTip" class="text-xs text-stone-400">
-                    Tip: Place the game as <code class="text-amber-300">hra.html</code> next to this file (or update the link for your hosting).
-                </p>
-            </div>
+  <!-- Horní lišta -->
+  <header class="w-full max-w-6xl mx-auto px-4 sm:px-6 pt-5 pb-3 flex items-center justify-between gap-4">
+    <a href="/" class="flex items-center gap-3 group">
+      <div class="w-11 h-11 rounded-2xl bg-gradient-to-br from-amber-400/25 to-emerald-500/20 border border-amber-300/50 flex items-center justify-center text-2xl shadow-inner group-hover:scale-105 transition">
+        🂡
+      </div>
+      <div>
+        <div class="text-xl font-black tracking-tight leading-none">PRŠÍ</div>
+        <div class="text-[11px] uppercase tracking-[0.2em] text-amber-300/80 mt-0.5">prsi.fun</div>
+      </div>
+    </a>
 
-            <!-- Card preview -->
-            <div class="flex justify-center">
-                <div class="relative w-64 rounded-3xl border border-amber-400/40 bg-stone-900/90 p-6 shadow-2xl">
-                    <div class="flex items-center justify-between text-xs font-bold text-stone-400">
-                        <span data-i18n="previewTable">ACTIVE TABLE</span>
-                        <span class="rounded-full bg-emerald-500/20 px-2.5 py-0.5 text-emerald-300">v0.9.0-beta</span>
-                    </div>
-                    <div class="my-6 flex items-center justify-center gap-3">
-                        <div class="flex h-28 w-20 -rotate-6 flex-col justify-between rounded-xl border-2 border-amber-200 bg-gradient-to-br from-red-700 to-red-950 p-2 text-amber-100 shadow-lg">
-                            <span class="text-xs font-black">PRŠÍ</span>
-                            <span class="self-end text-lg">♠</span>
-                        </div>
-                        <div class="flex h-28 w-20 rotate-6 flex-col justify-between rounded-xl border-2 border-stone-300 bg-white p-2 text-red-600 shadow-xl">
-                            <span class="text-sm font-black">Q</span>
-                            <span class="self-center text-2xl">♥</span>
-                            <span class="self-end text-sm font-black">Q</span>
-                        </div>
-                    </div>
-                    <div class="space-y-2 text-xs text-stone-300">
-                        <div class="flex justify-between rounded-xl bg-black/35 px-3 py-2">
-                            <span data-i18n="previewTimerLabel">Turn timer</span>
-                            <span class="font-bold text-amber-300">15 s</span>
-                        </div>
-                        <div class="flex justify-between rounded-xl bg-black/35 px-3 py-2">
-                            <span data-i18n="previewOpponentsLabel">Opponents</span>
-                            <span class="font-bold text-emerald-300">Michael, David, Martin</span>
-                        </div>
-                    </div>
-                </div>
-            </div>
+    <div class="flex items-center gap-2 sm:gap-3">
+      <div class="inline-flex items-center gap-1 rounded-2xl bg-black/45 border border-white/15 p-1" role="group" aria-label="Language">
+        <button id="flag-en" type="button" onclick="setLang('en')" class="px-3 py-1.5 rounded-xl text-xs font-extrabold bg-amber-400 text-stone-950 transition cursor-pointer">
+          🇬🇧 EN
+        </button>
+        <button id="flag-cs" type="button" onclick="setLang('cs')" class="px-3 py-1.5 rounded-xl text-xs font-extrabold text-white/80 hover:text-white transition cursor-pointer">
+          🇨🇿 CZ
+        </button>
+      </div>
+
+      <a href="./hra.html" class="hidden sm:inline-flex items-center gap-2 rounded-2xl bg-white/10 hover:bg-white/15 border border-amber-300/40 px-4 py-2 text-xs font-extrabold uppercase tracking-wider text-amber-200 transition">
+        <span data-i18n="navPlay">Play Game</span>
+        <span>→</span>
+      </a>
+    </div>
+  </header>
+
+  <!-- Hlavní obsah -->
+  <main class="flex-1 w-full max-w-6xl mx-auto px-4 sm:px-6 py-6 sm:py-10 space-y-10">
+
+    <!-- Hero stůl -->
+    <section class="felt-surface rounded-[2rem] p-6 sm:p-10 lg:p-12 grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
+      <div class="lg:col-span-7 space-y-5">
+        <div class="inline-flex items-center gap-2 rounded-full bg-amber-400/15 border border-amber-300/40 px-3.5 py-1 text-xs font-bold text-amber-200">
+          <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+          <span data-i18n="heroPill">32-Card Classic • Instant Browser &amp; PWA</span>
         </div>
+
+        <h1 class="text-4xl sm:text-6xl font-black tracking-tight leading-[1.03]">
+          <span data-i18n="heroH1a">Gather around the table.</span><br />
+          <span class="bg-gradient-to-r from-amber-200 via-amber-400 to-orange-300 bg-clip-text text-transparent" data-i18n="heroH1b">Outplay every opponent.</span>
+        </h1>
+
+        <p class="text-base sm:text-lg text-white/80 max-w-xl leading-relaxed" data-i18n="heroSub">
+          Authentic Czech Prší with 1–3 AI bots, 15-second turn timers, stacked 7s, Ace skips, Queen suit changes, custom avatars, and local stats.
+        </p>
+
+        <div class="flex flex-wrap items-center gap-3 pt-2">
+          <a href="./hra.html" class="gold-cta inline-flex items-center gap-3 text-stone-950 font-black text-base px-7 py-4 rounded-2xl transition">
+            <span class="text-lg">▶</span>
+            <span data-i18n="ctaStart">Enter the Table</span>
+          </a>
+
+          <a href="https://ko-fi.com/deevyx" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-2.5 bg-[#ff5e5b] hover:bg-[#ff4742] text-white font-extrabold text-sm px-5 py-4 rounded-2xl shadow-lg transition hover:-translate-y-0.5">
+            <span>☕</span>
+            <span data-i18n="ctaKofi">Support on Ko-fi</span>
+          </a>
+
+          <a href="#rules" class="inline-flex items-center gap-2 bg-white/10 hover:bg-white/15 border border-white/15 text-white font-bold text-sm px-5 py-4 rounded-2xl transition">
+            <span data-i18n="ctaRules">Rules</span>
+          </a>
+        </div>
+
+        <!-- Rychlý přepínač nálady plátna -->
+        <div class="flex flex-wrap items-center gap-2.5 pt-2 text-xs text-white/70">
+          <span data-i18n="feltPreviewLabel">Table felt:</span>
+          <button type="button" onclick="setFelt('green')" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-black/35 border border-emerald-400/50 hover:border-amber-300 cursor-pointer">
+            <span class="w-3 h-3 rounded-full bg-emerald-600"></span>
+            <span data-i18n="feltGreen">Emerald</span>
+          </button>
+          <button type="button" onclick="setFelt('blue')" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-black/35 border border-sky-400/40 hover:border-amber-300 cursor-pointer">
+            <span class="w-3 h-3 rounded-full bg-sky-700"></span>
+            <span data-i18n="feltBlue">Royal Blue</span>
+          </button>
+          <button type="button" onclick="setFelt('burgundy')" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-black/35 border border-rose-400/40 hover:border-amber-300 cursor-pointer">
+            <span class="w-3 h-3 rounded-full bg-rose-800"></span>
+            <span data-i18n="feltBurgundy">Burgundy</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Vějíř karet -->
+      <div class="lg:col-span-5 flex flex-col items-center justify-center">
+        <div class="relative h-64 w-full flex items-center justify-center">
+          <div class="playing-card card-back-demo absolute -translate-x-24 translate-y-5 -rotate-[18deg] flex items-center justify-center" style="z-index: 1;">
+            <span class="text-[#f5e6c8] font-black text-xs tracking-[0.22em] border border-[#f5e6c8]/80 px-2.5 py-1 rounded bg-black/35">PRŠÍ</span>
+          </div>
+
+          <div class="playing-card absolute -translate-x-10 translate-y-2 -rotate-[7deg] p-3 flex flex-col justify-between text-red-700" style="z-index: 2;">
+            <div class="flex justify-between font-black text-base leading-none"><span>7</span><span>♥</span></div>
+            <div class="text-center">
+              <div class="text-4xl leading-none">♥</div>
+              <span class="mt-2 inline-block text-[10px] font-black bg-red-600 text-white px-2 py-0.5 rounded-full">+2</span>
+            </div>
+            <div class="flex justify-between font-black text-xs leading-none rotate-180 opacity-75"><span>7</span><span>♥</span></div>
+          </div>
+
+          <div class="playing-card absolute translate-x-7 translate-y-1 rotate-[6deg] p-3 flex flex-col justify-between text-amber-700" style="z-index: 3;">
+            <div class="flex justify-between font-black text-base leading-none"><span>Sv</span><span>●</span></div>
+            <div class="text-center">
+              <div class="text-4xl leading-none">👑</div>
+              <span class="mt-2 inline-block text-[10px] font-black bg-amber-400 text-stone-950 px-2 py-0.5 rounded-full" data-i18n="cardWild">SUIT</span>
+            </div>
+            <div class="flex justify-between font-black text-xs leading-none rotate-180 opacity-75"><span>Sv</span><span>●</span></div>
+          </div>
+
+          <div class="playing-card absolute translate-x-24 translate-y-5 rotate-[17deg] p-3 flex flex-col justify-between text-emerald-800" style="z-index: 4;">
+            <div class="flex justify-between font-black text-base leading-none"><span>A</span><span>♣</span></div>
+            <div class="text-center">
+              <div class="text-4xl leading-none">♣</div>
+              <span class="mt-2 inline-block text-[10px] font-black bg-blue-600 text-white px-2 py-0.5 rounded-full" data-i18n="cardSkip">SKIP</span>
+            </div>
+            <div class="flex justify-between font-black text-xs leading-none rotate-180 opacity-75"><span>A</span><span>♣</span></div>
+          </div>
+        </div>
+        <div class="mt-2 text-xs text-amber-200/80 font-medium" data-i18n="fanCaption">Hover any card • Full deck inside hra.html</div>
+      </div>
     </section>
 
-    <!-- Rules -->
-    <section id="rules" class="mx-auto max-w-5xl px-4 py-16">
-        <div class="mb-8">
-            <h2 data-i18n="rulesTitle" class="text-2xl font-black tracking-tight sm:text-3xl">Quick rules</h2>
-            <p data-i18n="rulesSubtitle" class="mt-1 text-sm text-stone-400">Core mechanics and special cards that can flip a match.</p>
-        </div>
-        <div class="grid grid-cols-1 gap-4 md:grid-cols-3">
-            <div class="rounded-2xl border border-white/10 bg-stone-900/70 p-5">
-                <div class="mb-2 inline-flex h-9 w-9 items-center justify-center rounded-xl bg-red-500/20 font-black text-red-300">+2</div>
-                <h3 data-i18n="ruleSevenTitle" class="font-bold text-amber-300">Seven (7)</h3>
-                <p data-i18n="ruleSevenDesc" class="mt-1.5 text-sm text-stone-300">Next player draws 2 cards. Can be stacked with another 7 and penalties add up.</p>
-            </div>
-            <div class="rounded-2xl border border-white/10 bg-stone-900/70 p-5">
-                <div class="mb-2 inline-flex h-9 w-9 items-center justify-center rounded-xl bg-sky-500/20 font-black text-sky-300">A</div>
-                <h3 data-i18n="ruleAceTitle" class="font-bold text-amber-300">Ace (A)</h3>
-                <p data-i18n="ruleAceDesc" class="mt-1.5 text-sm text-stone-300">Next player skips a turn unless countered with another Ace.</p>
-            </div>
-            <div class="rounded-2xl border border-white/10 bg-stone-900/70 p-5">
-                <div class="mb-2 inline-flex h-9 w-9 items-center justify-center rounded-xl bg-amber-500/20 font-black text-amber-300">Q</div>
-                <h3 data-i18n="ruleQueenTitle" class="font-bold text-amber-300">Ober / Queen (Q)</h3>
-                <p data-i18n="ruleQueenDesc" class="mt-1.5 text-sm text-stone-300">Wild card to change the suit. You have 5 seconds to choose, or it returns to your hand.</p>
-            </div>
-        </div>
+    <!-- Highlights -->
+    <section class="grid grid-cols-1 md:grid-cols-3 gap-5">
+      <div class="felt-surface rounded-3xl p-6 space-y-2.5">
+        <div class="w-11 h-11 rounded-2xl bg-emerald-500/20 border border-emerald-400/40 flex items-center justify-center text-xl">🤖</div>
+        <h2 class="text-lg font-extrabold" data-i18n="box1Title">1–3 AI Opponents</h2>
+        <p class="text-sm text-white/75 leading-relaxed" data-i18n="box1Body">
+          Play duels or 4-player tables with Normal and Smart tactics, configurable pacing, and table voting after each round.
+        </p>
+      </div>
+
+      <div class="felt-surface rounded-3xl p-6 space-y-2.5">
+        <div class="w-11 h-11 rounded-2xl bg-amber-500/20 border border-amber-400/40 flex items-center justify-center text-xl">🎨</div>
+        <h2 class="text-lg font-extrabold" data-i18n="box2Title">Profile &amp; Table Themes</h2>
+        <p class="text-sm text-white/75 leading-relaxed" data-i18n="box2Body">
+          Customize your nickname, avatar, felt color, card backs, and high-contrast mobile corners — all saved in your browser.
+        </p>
+      </div>
+
+      <div class="felt-surface rounded-3xl p-6 space-y-2.5">
+        <div class="w-11 h-11 rounded-2xl bg-sky-500/20 border border-sky-400/40 flex items-center justify-center text-xl">📲</div>
+        <h2 class="text-lg font-extrabold" data-i18n="box3Title">Sound, Haptics &amp; PWA</h2>
+        <p class="text-sm text-white/75 leading-relaxed" data-i18n="box3Body">
+          Installable as a Progressive Web App with synthesized card audio, mobile vibration cues, and feedback reporting.
+        </p>
+      </div>
     </section>
 
-    <!-- Support -->
-    <section id="support" class="border-y border-white/10 bg-stone-900/40">
-        <div class="mx-auto max-w-5xl px-4 py-16">
-            <div class="flex flex-col items-start justify-between gap-6 rounded-3xl border border-amber-400/25 bg-stone-900 p-8 md:flex-row md:items-center">
-                <div class="max-w-xl space-y-2">
-                    <h2 data-i18n="supportTitle" class="text-2xl font-black text-amber-300">Support development</h2>
-                    <p data-i18n="supportDesc" class="text-sm text-stone-300">
-                        The game is free with no forced ads. If you enjoy it, you can send an optional coffee tip via Ko-fi.
-                    </p>
-                </div>
-                <a href="https://ko-fi.com/deevyx" target="_blank" rel="noopener noreferrer" class="inline-flex shrink-0 items-center gap-2 rounded-2xl bg-[#ff5e5b] px-6 py-3.5 text-sm font-extrabold text-white shadow-lg hover:bg-[#ff4742] transition">
-                    <span>☕</span>
-                    <span data-i18n="supportBtn">Support on Ko-fi</span>
-                </a>
-            </div>
+    <!-- Pravidla -->
+    <section id="rules" class="felt-surface rounded-[2rem] p-6 sm:p-8 space-y-5">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div>
+          <p class="text-xs uppercase tracking-widest text-amber-300 font-bold" data-i18n="rulesKicker">32-Card Deck</p>
+          <h2 class="text-2xl sm:text-3xl font-black" data-i18n="rulesTitle">Special Cards &amp; Flow</h2>
         </div>
+        <a href="./hra.html" class="inline-flex items-center gap-2 rounded-xl bg-emerald-500/20 hover:bg-emerald-500/30 border border-emerald-400/50 px-4 py-2 text-xs font-extrabold text-emerald-200 transition">
+          <span data-i18n="rulesCta">Launch &amp; Open Menu</span>
+          <span>→</span>
+        </a>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 text-sm">
+        <div class="rounded-2xl bg-black/35 border border-white/10 p-4 space-y-1">
+          <div class="font-black text-red-300 text-base">7 • +2</div>
+          <p class="text-white/75 text-xs leading-relaxed" data-i18n="r7">Next player draws 2 cards unless they stack another 7.</p>
+        </div>
+        <div class="rounded-2xl bg-black/35 border border-white/10 p-4 space-y-1">
+          <div class="font-black text-sky-300 text-base">A • Skip</div>
+          <p class="text-white/75 text-xs leading-relaxed" data-i18n="rA">Next player loses their turn unless countered with an Ace.</p>
+        </div>
+        <div class="rounded-2xl bg-black/35 border border-white/10 p-4 space-y-1">
+          <div class="font-black text-amber-300 text-base">Q • Wild</div>
+          <p class="text-white/75 text-xs leading-relaxed" data-i18n="rQ">Change the active suit within 5 seconds or return it to hand.</p>
+        </div>
+        <div class="rounded-2xl bg-black/35 border border-white/10 p-4 space-y-1">
+          <div class="font-black text-emerald-300 text-base">⏱ 15s</div>
+          <p class="text-white/75 text-xs leading-relaxed" data-i18n="rTimer">If the turn timer runs out, a bot automatically plays for you.</p>
+        </div>
+      </div>
     </section>
+  </main>
 
-    <!-- Privacy -->
-    <section id="privacy" class="mx-auto max-w-5xl px-4 py-14">
-        <div class="rounded-2xl border border-white/10 bg-stone-900/50 p-6 text-sm text-stone-300 space-y-2">
-            <h2 data-i18n="privacyTitle" class="text-lg font-bold text-white">Privacy Policy</h2>
-            <p data-i18n-html="privacyDesc">
-                Stats, nickname, avatar, and settings are stored locally in your browser / device (<code class="text-amber-300">localStorage</code>). If you voluntarily submit feedback in-game, the message is processed via Formspree solely to fix bugs and improve the game.
-            </p>
-        </div>
-    </section>
+  <!-- Patička -->
+  <footer class="w-full max-w-6xl mx-auto px-4 sm:px-6 py-6 border-t border-white/10 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-white/60">
+    <div class="flex items-center gap-2">
+      <span class="font-bold text-white/85">PRŠÍ</span>
+      <span>•</span>
+      <a href="./hra.html" class="text-amber-300 hover:underline">hra.html</a>
+    </div>
+    <div class="flex items-center gap-4">
+      <a href="https://ko-fi.com/deevyx" target="_blank" rel="noopener noreferrer" class="hover:text-white">Ko-fi</a>
+      <span class="font-mono">v0.9.0-beta</span>
+    </div>
+  </footer>
 
-    <!-- Footer -->
-    <footer class="border-t border-white/10 py-8 text-center text-xs text-stone-500">
-        <div class="mx-auto flex max-w-5xl flex-col items-center justify-between gap-3 px-4 sm:flex-row">
-            <span data-i18n="footerCredit">Prší • Web Project (Deevyx)</span>
-            <a href="https://ko-fi.com/deevyx" target="_blank" rel="noopener noreferrer" class="hover:text-stone-300">Ko-fi</a>
-        </div>
-    </footer>
+  <script>
+    const TEXT = {
+      en: {
+        title: 'Prší — Traditional Czech Card Game',
+        navPlay: 'Play Game',
+        heroPill: '32-Card Classic • Instant Browser & PWA',
+        heroH1a: 'Gather around the table.',
+        heroH1b: 'Outplay every opponent.',
+        heroSub: 'Authentic Czech Prší with 1–3 AI bots, 15-second turn timers, stacked 7s, Ace skips, Queen suit changes, custom avatars, and local stats.',
+        ctaStart: 'Enter the Table',
+        ctaKofi: 'Support on Ko-fi',
+        ctaRules: 'Rules',
+        feltPreviewLabel: 'Table felt:',
+        feltGreen: 'Emerald',
+        feltBlue: 'Royal Blue',
+        feltBurgundy: 'Burgundy',
+        cardWild: 'SUIT',
+        cardSkip: 'SKIP',
+        fanCaption: 'Hover any card • Full deck inside hra.html',
+        box1Title: '1–3 AI Opponents',
+        box1Body: 'Play duels or 4-player tables with Normal and Smart tactics, configurable pacing, and table voting after each round.',
+        box2Title: 'Profile & Table Themes',
+        box2Body: 'Customize your nickname, avatar, felt color, card backs, and high-contrast mobile corners — all saved in your browser.',
+        box3Title: 'Sound, Haptics & PWA',
+        box3Body: 'Installable as a Progressive Web App with synthesized card audio, mobile vibration cues, and feedback reporting.',
+        rulesKicker: '32-Card Deck',
+        rulesTitle: 'Special Cards & Flow',
+        rulesCta: 'Launch & Open Menu',
+        r7: 'Next player draws 2 cards unless they stack another 7.',
+        rA: 'Next player loses their turn unless countered with an Ace.',
+        rQ: 'Change the active suit within 5 seconds or return it to hand.',
+        rTimer: 'If the turn timer runs out, a bot automatically plays for you.'
+      },
+      cs: {
+        title: 'Prší — Tradiční karetní hra',
+        navPlay: 'Hrát hru',
+        heroPill: 'Klasika 32 karet • Prohlížeč a PWA',
+        heroH1a: 'Zasedni ke stolu.',
+        heroH1b: 'Přehraj všechny soupeře.',
+        heroSub: 'Tradiční české Prší proti 1–3 botům, 15s časovač tahu, skládání sedmiček, stání na eso, změna barvy svrškem, vlastní profil i statistiky.',
+        ctaStart: 'Spustit partii',
+        ctaKofi: 'Podpořit na Ko-fi',
+        ctaRules: 'Pravidla',
+        feltPreviewLabel: 'Plátno stolu:',
+        feltGreen: 'Smaragd',
+        feltBlue: 'Královská modř',
+        feltBurgundy: 'Vínová',
+        cardWild: 'BARVA',
+        cardSkip: 'STOJÍ',
+        fanCaption: 'Najeď na kartu • Celá hra je v hra.html',
+        box1Title: '1–3 soupeři (AI)',
+        box1Body: 'Souboje 1v1 i stoly pro 4 hráče s běžnou nebo chytrou taktikou, nastavením rychlosti a hlasováním na konci kola.',
+        box2Title: 'Profil a motivy stolu',
+        box2Body: 'Přezdívka, avatar, barva plátna, rub karet i kontrastní rohy pro mobil se ukládají přímo do prohlížeče.',
+        box3Title: 'Zvuk, vibrace a PWA',
+        box3Body: 'Možnost připnout na plochu jako PWA, syntetizované zvuky karet, haptika na mobilu i odesílání zpětné vazby.',
+        rulesKicker: 'Balíček 32 karet',
+        rulesTitle: 'Speciální karty a průběh',
+        rulesCta: 'Spustit a otevřít menu',
+        r7: 'Další hráč bere 2 karty, pokud trest nepřebije další sedmičkou.',
+        rA: 'Další hráč stojí kolo, pokud eso nepřebije dalším esem.',
+        rQ: 'Změň aktivní barvu do 5 sekund, jinak se svršek vrací do ruky.',
+        rTimer: 'Když vyprší limit 15 s, počítač automaticky odehraje tah za tebe.'
+      }
+    };
 
-    <script>
-        // Translations for EN (default) and CS
-        const TRANSLATIONS = {
-            en: {
-                pageTitle: 'Prší – Traditional Card Game',
-                navRules: 'Rules',
-                navSupport: 'Support',
-                navPrivacy: 'Privacy',
-                navPlay: 'Play now',
-                heroBadge: 'Czech Card Classic • Web & Android',
-                heroTitle: 'Play <span class="text-amber-400">Prší</span> anytime with no sign-up.',
-                heroDesc: 'Fast matches against 1–3 AI opponents, custom nickname and avatar, Czech & English localization, high-contrast mode, and smooth card animations.',
-                heroPlayBtn: '▶ Launch game in browser',
-                heroSupportBtn: '☕ Support developer',
-                heroTip: 'Tip: Place the game as <code class="text-amber-300">hra.html</code> next to this file (or update the link for your hosting).',
-                previewTable: 'ACTIVE TABLE',
-                previewTimerLabel: 'Turn timer',
-                previewOpponentsLabel: 'Opponents',
-                rulesTitle: 'Quick rules',
-                rulesSubtitle: 'Core mechanics and special cards that can flip a match.',
-                ruleSevenTitle: 'Seven (7)',
-                ruleSevenDesc: 'Next player draws 2 cards. Can be stacked with another 7 and penalties add up.',
-                ruleAceTitle: 'Ace (A)',
-                ruleAceDesc: 'Next player skips a turn unless countered with another Ace.',
-                ruleQueenTitle: 'Ober / Queen (Q)',
-                ruleQueenDesc: 'Wild card to change the suit. You have 5 seconds to choose, or it returns to your hand.',
-                supportTitle: 'Support development',
-                supportDesc: 'The game is free with no forced ads. If you enjoy it, you can send an optional coffee tip via Ko-fi.',
-                supportBtn: 'Support on Ko-fi',
-                privacyTitle: 'Privacy Policy',
-                privacyDesc: 'Stats, nickname, avatar, and settings are stored locally in your browser / device (<code class="text-amber-300">localStorage</code>). If you voluntarily submit feedback in-game, the message is processed via Formspree solely to fix bugs and improve the game.',
-                footerCredit: 'Prší • Web Project (Deevyx)'
-            },
-            cs: {
-                pageTitle: 'Prší – Tradiční karetní hra',
-                navRules: 'Pravidla',
-                navSupport: 'Podpora',
-                navPrivacy: 'Soukromí',
-                navPlay: 'Hrát nyní',
-                heroBadge: 'Česká karetní klasika • Web & Android',
-                heroTitle: 'Zahraj si <span class="text-amber-400">Prší</span> kdykoli a bez registrace.',
-                heroDesc: 'Rychlé partie proti 1–3 počítačovým soupeřům, vlastní přezdívka a avatar, česká i anglická lokalizace, režim vysokého kontrastu a plynulé animace karet.',
-                heroPlayBtn: '▶ Spustit hru v prohlížeči',
-                heroSupportBtn: '☕ Podpořit vývojáře',
-                heroTip: 'Tip: Hru umísti jako <code class="text-amber-300">hra.html</code> vedle tohoto souboru (nebo uprav odkaz podle svého hostingu).',
-                previewTable: 'AKTIVNÍ STŮL',
-                previewTimerLabel: 'Čas na tah',
-                previewOpponentsLabel: 'Soupeři',
-                rulesTitle: 'Rychlá pravidla',
-                rulesSubtitle: 'Základní principy a speciální karty, které dokážou otočit partii.',
-                ruleSevenTitle: 'Sedma (7)',
-                ruleSevenDesc: 'Další hráč si líže 2 karty. Sedmou lze přebít další sedmou a trest se sčítá.',
-                ruleAceTitle: 'Eso (A)',
-                ruleAceDesc: 'Další hráč stojí kolo, pokud nepřebije dalším esem.',
-                ruleQueenTitle: 'Svršek (Q)',
-                ruleQueenDesc: 'Žolík pro změnu barvy. Na výběr máš 5 sekund, jinak se karta vrací do ruky.',
-                supportTitle: 'Podpoř vývoj hry',
-                supportDesc: 'Hra je zdarma a bez povinných reklam. Pokud tě baví, můžeš vývojáři poslat dobrovolný příspěvek na kávu přes Ko-fi.',
-                supportBtn: 'Podpořit na Ko-fi',
-                privacyTitle: 'Zásady ochrany osobních údajů',
-                privacyDesc: 'Statistiky, přezdívka, avatar a nastavení se ukládají lokálně ve tvém prohlížeči / zařízení (<code class="text-amber-300">localStorage</code>). Pokud dobrovolně odešleš zpětnou vazbu přes formulář ve hře, zpráva je zpracována přes Formspree pouze za účelem opravy chyb a zlepšení hry.',
-                footerCredit: 'Prší • Webový projekt (Deevyx)'
-            }
-        };
+    function setLang(lang) {
+      const target = lang === 'cs' ? 'cs' : 'en';
+      const dict = TEXT[target];
+      document.documentElement.lang = target;
+      document.title = dict.title;
+      document.querySelectorAll('[data-i18n]').forEach((el) => {
+        const key = el.getAttribute('data-i18n');
+        if (dict[key]) el.textContent = dict[key];
+      });
+      document.getElementById('flag-en').className = target === 'en'
+        ? 'px-3 py-1.5 rounded-xl text-xs font-extrabold bg-amber-400 text-stone-950 transition cursor-pointer'
+        : 'px-3 py-1.5 rounded-xl text-xs font-extrabold text-white/80 hover:text-white transition cursor-pointer';
+      document.getElementById('flag-cs').className = target === 'cs'
+        ? 'px-3 py-1.5 rounded-xl text-xs font-extrabold bg-amber-400 text-stone-950 transition cursor-pointer'
+        : 'px-3 py-1.5 rounded-xl text-xs font-extrabold text-white/80 hover:text-white transition cursor-pointer';
+      try { localStorage.setItem('prsi_lang_v1', target); } catch (e) {}
+    }
 
-        function setSiteLanguage(lang) {
-            const target = lang === 'cs' ? 'cs' : 'en';
-            const dict = TRANSLATIONS[target];
-            document.documentElement.lang = target;
-            document.title = dict.pageTitle;
+    function setFelt(theme) {
+      document.body.classList.remove('felt-blue', 'felt-burgundy');
+      if (theme === 'blue') document.body.classList.add('felt-blue');
+      if (theme === 'burgundy') document.body.classList.add('felt-burgundy');
+      try { localStorage.setItem('prsi_table_theme_v1', theme); } catch (e) {}
+    }
 
-            document.querySelectorAll('[data-i18n]').forEach(el => {
-                const key = el.getAttribute('data-i18n');
-                if (dict[key] !== undefined) el.textContent = dict[key];
-            });
-            document.querySelectorAll('[data-i18n-html]').forEach(el => {
-                const key = el.getAttribute('data-i18n-html');
-                if (dict[key] !== undefined) el.innerHTML = dict[key];
-            });
+    (function init() {
+      let savedLang = null;
+      let savedFelt = null;
+      try {
+        savedLang = localStorage.getItem('prsi_lang_v1');
+        savedFelt = localStorage.getItem('prsi_table_theme_v1');
+      } catch (e) {}
+      setLang(savedLang === 'cs' ? 'cs' : 'en');
+      if (savedFelt === 'blue' || savedFelt === 'burgundy') setFelt(savedFelt);
+    })();
 
-            const enBtn = document.getElementById('lang-btn-en');
-            const csBtn = document.getElementById('lang-btn-cs');
-            if (enBtn && csBtn) {
-                enBtn.className = target === 'en'
-                    ? 'flex h-7 w-8 items-center justify-center rounded-full text-sm transition cursor-pointer bg-amber-500/30 ring-1 ring-amber-400'
-                    : 'flex h-7 w-8 items-center justify-center rounded-full text-sm transition cursor-pointer opacity-70 hover:opacity-100';
-                csBtn.className = target === 'cs'
-                    ? 'flex h-7 w-8 items-center justify-center rounded-full text-sm transition cursor-pointer bg-amber-500/30 ring-1 ring-amber-400'
-                    : 'flex h-7 w-8 items-center justify-center rounded-full text-sm transition cursor-pointer opacity-70 hover:opacity-100';
-            }
-
-            try { localStorage.setItem('prsi_web_lang_v1', target); } catch (e) {}
-        }
-
-        // Default to English unless user previously switched to Czech
-        (function initWebLanguage() {
-            let saved = 'en';
-            try {
-                const v = localStorage.getItem('prsi_web_lang_v1');
-                if (v === 'cs' || v === 'en') saved = v;
-            } catch (e) {}
-            setSiteLanguage(saved);
-        })();
-
-        // Register Service Worker for offline PWA support
-        if ('serviceWorker' in navigator) {
-            window.addEventListener('load', () => {
-                navigator.serviceWorker.register('./sw.js').catch(() => {});
-            });
-        }
-    </script>
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('/sw.js').catch(() => {});
+      });
+    }
+  </script>
 </body>
 </html>
