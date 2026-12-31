@@ -1,4 +1,4 @@
-const CACHE_NAME = 'prsi-pwa-v2';
+const CACHE_NAME = 'prsi-pwa-v3';
 const ASSETS = [
   '/',
   '/index.html',
